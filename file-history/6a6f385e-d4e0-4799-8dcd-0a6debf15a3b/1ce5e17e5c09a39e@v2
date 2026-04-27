@@ -1,0 +1,10 @@
+---
+strategy: "波段操作"
+backtest_return: "-27.1"
+win_rate: "6"
+stop_loss: "24.00"
+stop_loss_hard: "23.00"
+target: "29.00"
+risk_level: "高"
+code: "600410"
+---

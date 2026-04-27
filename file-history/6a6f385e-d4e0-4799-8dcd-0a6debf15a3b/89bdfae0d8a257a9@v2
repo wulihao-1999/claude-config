@@ -1,0 +1,31 @@
+# calc_macd() 返回 dict 而非元组
+
+## 问题
+`fetch_wave_data.py` 中的 `calc_macd()` 返回 `dict`：
+```python
+return {"dif": dif, "dea": dea, "histogram": histogram}
+```
+
+但 `bt_current_holdings_0427.py` 误用元组解包：
+```python
+macd_line, signal, hist = calc_macd(closes, 5, 34)  # ❌ 错误
+```
+
+这导致 `macd_line` 拿到 dict 的键迭代器（"d","i","f"...），后续 `round(hist[-1],4)` 报错 `TypeError: type str doesn't define __round__ method`。
+
+## 修复
+改为 dict 方式访问：
+```python
+macd = calc_macd(closes, 5, 34)
+macd_line = macd["dif"]
+signal = macd["dea"]
+hist = macd["histogram"]
+```
+
+## 教训
+- 使用不熟悉的函数时，先查看其返回类型和签名
+- `fetch_wave_data.py` 中所有计算函数都应检查返回类型后再使用
+
+## 相关文件
+- `D:\work\WaveformTheory-Clean\脚本\fetch_wave_data.py`（第 174 行，calc_macd 定义）
+- `D:\work\WaveformTheory-Clean\脚本\bt_current_holdings_0427.py`（第 209 行，修复处）

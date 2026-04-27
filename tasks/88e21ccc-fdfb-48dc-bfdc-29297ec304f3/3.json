@@ -1,0 +1,9 @@
+{
+  "id": "3",
+  "subject": "更新持仓和操作建议",
+  "description": "更新仓位总览、各股MD文件，给出调仓建议",
+  "activeForm": "更新持仓建议",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

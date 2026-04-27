@@ -1,0 +1,9 @@
+{
+  "id": "2",
+  "subject": "部署Web看板服务",
+  "description": "启动FastAPI服务在8002端口，验证正常访问",
+  "activeForm": "部署Web服务",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""
+当前持仓回测 (8只) — 2026-04-27 更新
+包含: 银轮股份(新)、天齐锂业、金风科技、华胜天成、盐湖股份、大位科技、科远智慧、陕西煤业
+"""
+import sys, os, json
+sys.path.insert(0, os.path.dirname(__file__))
+from pathlib import Path
+from fetch_wave_data import fetch_kline, calc_ema, calc_sma, calc_macd
+
+HOLDINGS = [
+    ("000792", "盐湖股份"),
+    ("600589", "大位科技"),
+    ("601225", "陕西煤业"),
+    ("002466", "天齐锂业"),
+    ("002380", "科远智慧"),
+    ("002202", "金风科技"),
+    ("600410", "华胜天成"),
+    ("002126", "银轮股份"),
+]
+
+BARS = 500
+LOOKBACK_START = 120
+
+def calc_vol_avg(klines, n=5):
+    out = [0.0] * len(klines)
+    for i in range(len(klines)):
+        s = max(0, i - n)
+        w = klines[s:i] if i > 0 else [klines[0]]
+        out[i] = sum(k["volume"] for k in w) / max(len(w), 1)
+    return out
+
+def calc_dema(closes, period=10):
+    ema1 = calc_ema(closes, period)
+    return calc_ema(ema1, period)
+
+def calc_quad_ma(closes):
+    ma14 = calc_sma(closes, 14)
+    ma28 = calc_sma(closes, 28)
+    ma57 = calc_sma(closes, 57)
+    ma114 = calc_sma(closes, 114)
+    return [(ma14[i] + ma28[i] + ma57[i] + ma114[i]) / 4 for i in range(len(closes))]
+
+# ── 无情操盘手 ──
+def calc_kdj(klines, n=9, m1=3, m2=3):
+    length = len(klines)
+    k_vals, d_vals, j_vals = [50.0]*length, [50.0]*length, [50.0]*length
+    for i in range(n-1, length):
+        window = klines[max(0,i-n+1):i+1]
+        highest = max(b['high'] for b in window)
+        lowest = min(b['low'] for b in window)
+        rsv = 50.0 if highest == lowest else (klines[i]['close']-lowest)/(highest-lowest)*100
+        if i == n-1: k_vals[i]=rsv; d_vals[i]=rsv
+        else:
+            k_vals[i] = (m1-1)/m1*k_vals[i-1]+1/m1*rsv
+            d_vals[i] = (m2-1)/m2*d_vals[i-1]+1/m2*k_vals[i]
+        j_vals[i] = 3*k_vals[i]-2*d_vals[i]
+    return k_vals, d_vals, j_vals
+
+def calc_brick(white, yellow):
+    length = len(white)
+    dif = [(white[i]-yellow[i]) if (white[i] is not None and yellow[i] is not None) else 0 for i in range(length)]
+    dea = calc_ema(dif, 9)
+    bricks, colors = [None]*length, [None]*length
+    for i in range(length):
+        bricks[i] = (dif[i]-dea[i])*2
+        if i>0 and bricks[i-1] is not None:
+            if bricks[i]>0 and bricks[i]>bricks[i-1]: colors[i]='red'
+            elif bricks[i]>0 and bricks[i]<=bricks[i-1]: colors[i]='yellow'
+            elif bricks[i]<0 and bricks[i]<bricks[i-1]: colors[i]='green'
+            elif bricks[i]<0 and bricks[i]>=bricks[i-1]: colors[i]='blue'
+            else: colors[i]='yellow' if bricks[i-1]>=0 else 'blue'
+    return bricks, colors
+
+def is_death_cross(w, y, i):
+    if i<1: return False
+    if any(v is None for v in [w[i],w[i-1],y[i],y[i-1]]): return False
+    return w[i-1]>=y[i-1] and w[i]<y[i]
+
+def detect_b1(klines, j_vals, yellow, i):
+    if yellow[i] is None: return False
+    return j_vals[i] < 15 and klines[i]['close'] >= yellow[i]*0.97
+
+def detect_b_brick(bricks, colors, klines, i):
+    if i<8 or colors[i]!='yellow': return False
+    j=i-1; trans=0
+    while j>=0 and colors[j] in ('blue','red'): trans+=1; j-=1
+    if trans==0: return False
+    green=0
+    while j>=0 and colors[j]=='green': green+=1; j-=1
+    if green<3 or green>4: return False
+    for k in range(j+green+1, i+1):
+        bar=klines[k]; body=(bar['close']-bar['open'])/bar['open']*100 if bar['open']>0 else 0
+        if body>=3.0: return True
+    return False
+
+def detect_s1(klines, white, i):
+    if i<5 or white[i] is None: return False
+    bar=klines[i]
+    if bar['close']<white[i]*0.97: return False
+    bull=sum(1 for k in range(i-3,i) if klines[k]['close']>klines[k]['open'])
+    if bull<2: return False
+    bv=[klines[k]['volume'] for k in range(max(0,i-20),i) if klines[k]['close']>klines[k]['open']]
+    if not bv: return False
+    avg=sum(bv)/len(bv)
+    if bar['volume']<avg*2: return False
+    drop=(bar['open']-bar['close'])/bar['open']*100
+    return drop>3.0
+
+def detect_s2(klines, white, i):
+    if i<21 or white[i] is None: return False
+    bar,prev=klines[i],klines[i-1]
+    if bar['close']<white[i]*0.97: return False
+    near_high=prev['high']>=max(klines[k]['high'] for k in range(i-20,i))
+    prev_low=prev['volume']<klines[i-2]['volume']
+    if not (near_high and prev_low): return False
+    bv=[klines[k]['volume'] for k in range(max(0,i-20),i) if klines[k]['close']>klines[k]['open']]
+    if not bv: return False
+    avg=sum(bv)/len(bv); drop=(bar['open']-bar['close'])/bar['open']*100
+    return bar['volume']>=avg*2 and drop>3.0
+
+def detect_s5(klines, white, i):
+    if i<5 or white[i] is None: return False
+    if klines[i]['close']<white[i]*0.97: return False
+    w=klines[i-4:i+1]
+    bear=[b for b in w if b['close']<b['open']]
+    bull=[b for b in w if b['close']>=b['open']]
+    if len(bear)<2 or len(bull)<2: return False
+    abv=sum(b['volume'] for b in bear)/len(bear)
+    abuv=sum(b['volume'] for b in bull)/len(bull)
+    abb=sum(abs(b['open']-b['close']) for b in bear)/len(bear)
+    abub=sum(abs(b['open']-b['close']) for b in bull)/len(bull)
+    return abv>abuv*1.5 and abb>abub*1.5
+
+def backtest_ruthless(code, name, capital=10000, years=1):
+    extra=200; count=int(years*250)+extra
+    result=fetch_kline(code,count)
+    if not result: return None
+    stock_name,klines=result
+    if len(klines)<extra+50: return None
+    closes=[b['close'] for b in klines]
+    white=calc_dema(closes,10); yellow=calc_quad_ma(closes)
+    _,_,j_vals=calc_kdj(klines)
+    bricks,brick_colors=calc_brick(white,yellow)
+    start_idx=extra
+
+    cash=capital; shares=0; buy_price=0; buy_low=0
+    trades=[]; position='empty'; last_b1_idx=-999
+
+    for i in range(start_idx,len(klines)):
+        bar=klines[i]; price=bar['close']
+        if yellow[i] is None or white[i] is None: continue
+
+        if position=='holding':
+            sell_reason=None; sell_shares=shares
+            if is_death_cross(white,yellow,i): sell_reason='死叉清仓'
+            elif price<yellow[i]: sell_reason='跌破黄线'
+            elif buy_low>0 and price<buy_low: sell_reason='止损(买入日低点)'
+            elif detect_s2(klines,white,i): sell_reason='S2次高点反杀'
+            elif detect_s1(klines,white,i): sell_reason='S1断头铡(减半)'; sell_shares=shares//2
+            elif detect_s5(klines,white,i): sell_reason='S5温水青蛙(减仓)'; sell_shares=shares//3
+
+            if sell_reason and sell_shares>0:
+                proceeds=sell_shares*price; cash+=proceeds
+                pnl=(price-buy_price)*sell_shares
+                trades.append({'date':bar['date'],'action':'sell','reason':sell_reason,
+                              'price':price,'shares':sell_shares,'pnl':round(pnl,2),'cash_after':round(cash,2)})
+                shares-=sell_shares
+                if shares<=0: shares=0; position='empty'; buy_price=0; buy_low=0
+
+        if position=='empty':
+            if price<yellow[i]: continue
+            buy_reason=None
+            if detect_b1(klines,j_vals,yellow,i): buy_reason='B1超卖低吸'; last_b1_idx=i
+            elif detect_b_brick(bricks,brick_colors,klines,i): buy_reason='B砖底部反转'
+
+            if buy_reason:
+                to_buy=int(cash//price//100)*100
+                if to_buy>=100:
+                    cash-=to_buy*price; shares=to_buy; buy_price=price; buy_low=bar['low']
+                    position='holding'
+                    trades.append({'date':bar['date'],'action':'buy','reason':buy_reason,
+                                  'price':price,'shares':shares,'cash_after':round(cash,2)})
+
+    final_price=klines[-1]['close']
+    portfolio=cash+shares*final_price
+    total_ret=portfolio-capital; ret_pct=total_ret/capital*100
+    wins=sum(1 for t in trades if t['action']=='sell' and t.get('pnl',0)>0)
+    losses=sum(1 for t in trades if t['action']=='sell' and t.get('pnl',0)<=0)
+    sells=wins+losses; wr=wins/sells*100 if sells>0 else 0
+
+    return {'code':code,'name':name,'capital':capital,'years':years,
+            'final_value':round(portfolio,2),'total_return':round(total_ret,2),
+            'return_pct':round(ret_pct,2),'trades':trades,'total_trades':len(trades),
+            'sell_count':sells,'wins':wins,'losses':losses,'win_rate':round(wr,1),
+            'final_shares':shares,'final_price':final_price}
+
+def latest_status(code, name):
+    """获取最新一日技术指标"""
+    result=fetch_kline(code, 120)
+    if not result: return None
+    stock_name,klines=result
+    if len(klines)<60: return None
+    closes=[k['close'] for k in klines]
+    white=calc_dema(closes,10)
+    yellow=calc_quad_ma(closes)
+    _,_,j_vals=calc_kdj(klines)
+    bricks,brick_colors=calc_brick(white,yellow)
+    macd=calc_macd(closes,5,34)
+    macd_line=macd['dif']; signal=macd['dea']; hist=macd['histogram']
+
+    last=klines[-1]
+    price=last['close']
+    w, y = white[-1], yellow[-1]
+    death=is_death_cross(white,yellow,len(klines)-1)
+    golden= macd_line[-1] > signal[-1] if macd_line[-1] is not None and signal[-1] is not None else False
+    status_str='⚠️ 死叉' if death else ('✅ 金叉' if golden else '➖ 观望')
+
+    # 最新B1信号
+    b1_now=detect_b1(klines,j_vals,yellow,len(klines)-1)
+    # 最新S信号
+    s1_now=detect_s1(klines,white,len(klines)-1)
+    s2_now=detect_s2(klines,white,len(klines)-1)
+    s5_now=detect_s5(klines,white,len(klines)-1)
+
+    return {
+        'code':code,'name':name,'price':price,
+        'white':round(w,2) if w else 0,
+        'yellow':round(y,2) if y else 0,
+        'j_val':round(j_vals[-1],1),
+        'macd_hist':round(hist[-1],4) if hist[-1] is not None else 0,
+        'position': '白>黄(多)' if (w and y and price>w>y) else ('白<价<黄(夹心)' if (w and y and w<price<y) else '价<黄(空)'),
+        'signal': status_str,
+        'b1': '✅' if b1_now else '❌',
+        's1': '⚠️' if s1_now else '—',
+        's2': '⚠️' if s2_now else '—',
+        'brick_color': brick_colors[-1] if brick_colors[-1] else '—',
+    }
+
+def main():
+    import json as _json
+    print("="*72)
+    print(f"当前持仓回测 — {len(HOLDINGS)}只 (2026-04-27)")
+    print("策略: 无情操盘手 (B1/B砖 + 死叉/黄线止损 + S1~S5)")
+    print("="*72)
+
+    all_results = {}
+    for years in [1, 2]:
+        print(f"\n{'─'*60}")
+        print(f"  {years}年回测")
+        print(f"{'─'*60}")
+        total_cap=0; total_final=0
+        for code,name in HOLDINGS:
+            print(f"  {name}({code})...",end=" ",flush=True)
+            try:
+                r=backtest_ruthless(code,name,capital=10000,years=years)
+                if r is None: print("数据不足"); continue
+                all_results[f"{code}_{years}y"] = r
+                total_cap+=r['capital']; total_final+=r['final_value']
+                sign='+' if r['total_return']>=0 else ''
+                hold_note=f" (持仓{r['final_shares']}股@{r['final_price']:.2f})" if r['final_shares']>0 else ''
+                print(f"收益:{sign}{r['return_pct']:.1f}% 胜率:{r['win_rate']:.0f}% 交易:{r['total_trades']}笔{hold_note}")
+            except Exception as e:
+                print(f"失败: {e}")
+        if total_cap>0:
+            total_r=total_final-total_cap; total_p=total_r/total_cap*100
+            sign='+' if total_r>=0 else ''
+            print(f"  汇总: ¥{total_cap:,.0f} → ¥{total_final:,.0f} ({sign}{total_p:.1f}%)")
+
+    # 最新状态
+    print(f"\n{'='*72}")
+    print(f"  最新技术状态")
+    print(f"{'='*72}")
+    print(f"{'名称':<10} {'价格':>8} {'信号':<10} {'J值':>6} {'砖色':<6} {'B1':<4} {'S1/S2':<8} {'位置':<14}")
+    print(f"{'─'*70}")
+    tech_status = []
+    for code,name in HOLDINGS:
+        s=latest_status(code,name)
+        if s is None: continue
+        sig=s['signal']
+        tech_status.append(s)
+        print(f"{s['name']:<10} {s['price']:>8.2f} {sig:<10} {s['j_val']:>6.1f} {s['brick_color']:<6} {s['b1']:<4} {s['s1']+'/'+s['s2']:<8} {s['position']:<14}")
+
+    # 输出 JSON
+    out_dir = Path(__file__).resolve().parent.parent / "server"
+    with open(out_dir / "wave_tech_status.json", "w", encoding="utf-8") as f:
+        _json.dump(tech_status, f, ensure_ascii=False, indent=2)
+    print(f"\n技术状态已保存至 server/wave_tech_status.json")
+
+if __name__=='__main__':
+    os.environ['no_proxy']='*'
+    os.environ['NO_PROXY']='*'
+    main()

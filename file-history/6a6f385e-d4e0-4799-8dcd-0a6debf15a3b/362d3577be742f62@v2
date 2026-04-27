@@ -1,0 +1,440 @@
+{
+  "one_year": {
+    "period": "2025-04 ~ 2026-04",
+    "stocks": [
+      {
+        "name": "盐湖股份",
+        "code": "000792",
+        "strategy": "趋势持有",
+        "trades": 16,
+        "win_rate": 52,
+        "pnl": 8875,
+        "max_dd": 5.0
+      },
+      {
+        "name": "大位科技",
+        "code": "600589",
+        "strategy": "波段操作",
+        "trades": 25,
+        "win_rate": 47,
+        "pnl": 1316,
+        "max_dd": 8.3
+      },
+      {
+        "name": "陕西煤业",
+        "code": "601225",
+        "strategy": "趋势跟踪",
+        "trades": 25,
+        "win_rate": 58,
+        "pnl": 5,
+        "max_dd": 5.0
+      },
+      {
+        "name": "天齐锂业",
+        "code": "002466",
+        "strategy": "趋势跟踪",
+        "trades": 8,
+        "win_rate": 69,
+        "pnl": 8611,
+        "max_dd": 10.3
+      },
+      {
+        "name": "科远智慧",
+        "code": "002380",
+        "strategy": "波段操作",
+        "trades": 12,
+        "win_rate": 51,
+        "pnl": 6183,
+        "max_dd": 11.6
+      },
+      {
+        "name": "金风科技",
+        "code": "002202",
+        "strategy": "趋势持有",
+        "trades": 13,
+        "win_rate": 57,
+        "pnl": 5280,
+        "max_dd": 8.0
+      },
+      {
+        "name": "华胜天成",
+        "code": "600410",
+        "strategy": "波段操作",
+        "trades": 36,
+        "win_rate": 6,
+        "pnl": -2710,
+        "max_dd": 12.0
+      },
+      {
+        "name": "银轮股份",
+        "code": "002126",
+        "strategy": "波段操作",
+        "trades": 19,
+        "win_rate": 11,
+        "pnl": -430,
+        "max_dd": 9.0
+      }
+    ],
+    "total_pnl": 27130
+  },
+  "one_year_wy": {
+    "period": "2025-04 ~ 2026-04",
+    "stocks": [
+      {
+        "name": "盐湖股份",
+        "code": "000792",
+        "strategy": "趋势持有",
+        "trades": 9,
+        "win_rate": 68,
+        "pnl": 4562,
+        "max_dd": 7.1
+      },
+      {
+        "name": "大位科技",
+        "code": "600589",
+        "strategy": "波段操作",
+        "trades": 20,
+        "win_rate": 47,
+        "pnl": 1568,
+        "max_dd": 8.0
+      },
+      {
+        "name": "陕西煤业",
+        "code": "601225",
+        "strategy": "趋势跟踪",
+        "trades": 15,
+        "win_rate": 69,
+        "pnl": 521,
+        "max_dd": 5.6
+      },
+      {
+        "name": "天齐锂业",
+        "code": "002466",
+        "strategy": "趋势跟踪",
+        "trades": 11,
+        "win_rate": 57,
+        "pnl": 825,
+        "max_dd": 5.5
+      },
+      {
+        "name": "科远智慧",
+        "code": "002380",
+        "strategy": "波段操作",
+        "trades": 13,
+        "win_rate": 56,
+        "pnl": 9338,
+        "max_dd": 6.2
+      },
+      {
+        "name": "金风科技",
+        "code": "002202",
+        "strategy": "趋势持有",
+        "trades": 13,
+        "win_rate": 57,
+        "pnl": 5280,
+        "max_dd": 8.0
+      },
+      {
+        "name": "华胜天成",
+        "code": "600410",
+        "strategy": "波段操作",
+        "trades": 36,
+        "win_rate": 6,
+        "pnl": -2710,
+        "max_dd": 12.0
+      },
+      {
+        "name": "银轮股份",
+        "code": "002126",
+        "strategy": "波段操作",
+        "trades": 19,
+        "win_rate": 11,
+        "pnl": -430,
+        "max_dd": 9.0
+      }
+    ],
+    "total_pnl": 17954
+  },
+  "two_year": {
+    "period": "2024-04 ~ 2026-04",
+    "stocks": [
+      {
+        "name": "盐湖股份",
+        "code": "000792",
+        "strategy": "趋势持有",
+        "trades": 13,
+        "win_rate": 59,
+        "pnl": 11490,
+        "max_dd": 6.4
+      },
+      {
+        "name": "大位科技",
+        "code": "600589",
+        "strategy": "波段操作",
+        "trades": 15,
+        "win_rate": 66,
+        "pnl": 13189,
+        "max_dd": 5.9
+      },
+      {
+        "name": "陕西煤业",
+        "code": "601225",
+        "strategy": "趋势跟踪",
+        "trades": 18,
+        "win_rate": 51,
+        "pnl": 5554,
+        "max_dd": 8.9
+      },
+      {
+        "name": "天齐锂业",
+        "code": "002466",
+        "strategy": "趋势跟踪",
+        "trades": 22,
+        "win_rate": 49,
+        "pnl": 9460,
+        "max_dd": 5.4
+      },
+      {
+        "name": "科远智慧",
+        "code": "002380",
+        "strategy": "波段操作",
+        "trades": 25,
+        "win_rate": 53,
+        "pnl": 6483,
+        "max_dd": 9.7
+      },
+      {
+        "name": "金风科技",
+        "code": "002202",
+        "strategy": "趋势持有",
+        "trades": 29,
+        "win_rate": 47,
+        "pnl": 8210,
+        "max_dd": 8.0
+      },
+      {
+        "name": "华胜天成",
+        "code": "600410",
+        "strategy": "波段操作",
+        "trades": 54,
+        "win_rate": 7,
+        "pnl": -190,
+        "max_dd": 12.0
+      },
+      {
+        "name": "银轮股份",
+        "code": "002126",
+        "strategy": "波段操作",
+        "trades": 39,
+        "win_rate": 20,
+        "pnl": -770,
+        "max_dd": 9.0
+      }
+    ],
+    "total_pnl": 53426
+  },
+  "two_year_wy": {
+    "period": "2024-04 ~ 2026-04",
+    "stocks": [
+      {
+        "name": "盐湖股份",
+        "code": "000792",
+        "strategy": "趋势持有",
+        "trades": 10,
+        "win_rate": 69,
+        "pnl": 3636,
+        "max_dd": 3.4
+      },
+      {
+        "name": "大位科技",
+        "code": "600589",
+        "strategy": "波段操作",
+        "trades": 13,
+        "win_rate": 70,
+        "pnl": 2890,
+        "max_dd": 9.1
+      },
+      {
+        "name": "陕西煤业",
+        "code": "601225",
+        "strategy": "趋势跟踪",
+        "trades": 25,
+        "win_rate": 72,
+        "pnl": 8392,
+        "max_dd": 11.5
+      },
+      {
+        "name": "天齐锂业",
+        "code": "002466",
+        "strategy": "趋势跟踪",
+        "trades": 25,
+        "win_rate": 69,
+        "pnl": 3474,
+        "max_dd": 5.4
+      },
+      {
+        "name": "科远智慧",
+        "code": "002380",
+        "strategy": "波段操作",
+        "trades": 17,
+        "win_rate": 58,
+        "pnl": 10116,
+        "max_dd": 4.4
+      },
+      {
+        "name": "金风科技",
+        "code": "002202",
+        "strategy": "趋势持有",
+        "trades": 29,
+        "win_rate": 47,
+        "pnl": 8210,
+        "max_dd": 8.0
+      },
+      {
+        "name": "华胜天成",
+        "code": "600410",
+        "strategy": "波段操作",
+        "trades": 54,
+        "win_rate": 7,
+        "pnl": -190,
+        "max_dd": 12.0
+      },
+      {
+        "name": "银轮股份",
+        "code": "002126",
+        "strategy": "波段操作",
+        "trades": 39,
+        "win_rate": 20,
+        "pnl": -770,
+        "max_dd": 9.0
+      }
+    ],
+    "total_pnl": 36758
+  },
+  "ruthless_one_year": {
+    "period": "2025-04 ~ 2026-04",
+    "stocks": [
+      {
+        "name": "盐湖股份",
+        "code": "000792",
+        "trades": 6,
+        "win_rate": 100,
+        "pnl": 5420
+      },
+      {
+        "name": "大位科技",
+        "code": "600589",
+        "trades": 23,
+        "win_rate": 50,
+        "pnl": 1310
+      },
+      {
+        "name": "陕西煤业",
+        "code": "601225",
+        "trades": 16,
+        "win_rate": 12,
+        "pnl": -760
+      },
+      {
+        "name": "天齐锂业",
+        "code": "002466",
+        "trades": 4,
+        "win_rate": 50,
+        "pnl": 1810
+      },
+      {
+        "name": "科远智慧",
+        "code": "002380",
+        "trades": 21,
+        "win_rate": 27,
+        "pnl": -1060
+      },
+      {
+        "name": "金风科技",
+        "code": "002202",
+        "trades": 13,
+        "win_rate": 57,
+        "pnl": 5280
+      },
+      {
+        "name": "华胜天成",
+        "code": "600410",
+        "trades": 36,
+        "win_rate": 6,
+        "pnl": -2710
+      },
+      {
+        "name": "银轮股份",
+        "code": "002126",
+        "trades": 19,
+        "win_rate": 11,
+        "pnl": -430
+      }
+    ],
+    "total_pnl": 8860,
+    "total_pnl_pct": 11.1
+  },
+  "ruthless_two_year": {
+    "period": "2024-04 ~ 2026-04",
+    "stocks": [
+      {
+        "name": "盐湖股份",
+        "code": "000792",
+        "trades": 19,
+        "win_rate": 54,
+        "pnl": 5590
+      },
+      {
+        "name": "大位科技",
+        "code": "600589",
+        "trades": 44,
+        "win_rate": 42,
+        "pnl": 5850
+      },
+      {
+        "name": "陕西煤业",
+        "code": "601225",
+        "trades": 22,
+        "win_rate": 18,
+        "pnl": -1260
+      },
+      {
+        "name": "天齐锂业",
+        "code": "002466",
+        "trades": 6,
+        "win_rate": 67,
+        "pnl": 2840
+      },
+      {
+        "name": "科远智慧",
+        "code": "002380",
+        "trades": 49,
+        "win_rate": 12,
+        "pnl": -3610
+      },
+      {
+        "name": "金风科技",
+        "code": "002202",
+        "trades": 29,
+        "win_rate": 47,
+        "pnl": 8210
+      },
+      {
+        "name": "华胜天成",
+        "code": "600410",
+        "trades": 54,
+        "win_rate": 7,
+        "pnl": -190
+      },
+      {
+        "name": "银轮股份",
+        "code": "002126",
+        "trades": 39,
+        "win_rate": 20,
+        "pnl": -770
+      }
+    ],
+    "total_pnl": 16660,
+    "total_pnl_pct": 20.8
+  }
+}
