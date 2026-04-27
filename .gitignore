@@ -1,0 +1,10 @@
+# 白名单模式：默认忽略所有，只放行定义 Agent 行为的文件
+/*
+!/.gitignore
+!/CLAUDE.md
+!/skills/
+!/skills/**
+!/rules/
+!/rules/**
+!/agents/
+!/agents/**

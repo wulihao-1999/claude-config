@@ -1,9 +1,0 @@
-{
-  "id": "1",
-  "subject": "运行回测分析并生成报告",
-  "description": "基于wave_backtest.json数据，对当前7只持仓股进行回测分析",
-  "activeForm": "运行回测分析",
-  "status": "in_progress",
-  "blocks": [],
-  "blockedBy": []
-}
