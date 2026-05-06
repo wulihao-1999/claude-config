@@ -1,6 +1,6 @@
 ---
 name: llm-wiki
-description: Build and maintain a personal LLM-powered knowledge base wiki. Use when the user wants to create a persistent wiki from source documents, ingest new materials into an existing wiki, query the wiki for synthesized answers, or health-check the wiki. Not for one-shot Q&A, not for traditional RAG pipelines, not for editing wiki content by hand. TRIGGER ON "知识库", "wiki", "知识管理", "知识库维护", "整理资料", "personal wiki", "knowledge base", "llm wiki".
+description: Build and maintain a persistent, interlinked markdown wiki from source documents. Use when the user wants to create a personal knowledge base, ingest new materials into an existing wiki, query the wiki for synthesized answers, or health-check the wiki. Not for one-shot Q&A, traditional RAG pipelines, or editing wiki content by hand. TRIGGER ON "知识库", "wiki", "知识管理", "知识库维护", "整理资料", "personal wiki", "knowledge base", "llm wiki".
 ---
 
 # LLM Wiki
@@ -115,4 +115,4 @@ If lint: wiki 目录必须已存在
 
 ## Resources
 
-- `references/llm-wiki-pattern.md` — 原始 LLM Wiki 理念文档，包含完整的架构说明和设计思路
+- `references/llm-wiki-pattern.md` — Karpathy 原始 LLM Wiki 理念文档，包含完整的架构说明和设计思路
